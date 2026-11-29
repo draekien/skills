@@ -1,13 +1,13 @@
 ---
-name: ship
+name: deliver
 description: "Takes a <repository name> task from request to merged PR: understand it, design it, implement it, simplify and review it, prove it and raise the PR, babysit the PR until the user merges, then clean up."
 argument-hint: "[task-description-or-issue]"
 disable-model-invocation: true
 metadata:
-  generated-by: setup-ship
+  generated-by: setup-deliver
 ---
 
-# Ship a task
+# Deliver a task
 
 Run the phases in order. Each ends on a completion criterion; do not start the next phase until it is met.
 
@@ -59,7 +59,7 @@ Completion criterion: the PR is open and its body shows the proof, the check res
 
 <Provider call or inline guidance for the waiting mechanism. Point to references/ here if the procedure is long.>
 
-When the session offers no way to watch a PR or schedule a wake-up, report the PR's state and end the turn; the user re-invokes `ship` to resume here.
+When the session offers no way to watch a PR or schedule a wake-up, report the PR's state and end the turn; the user re-invokes `deliver` to resume here.
 
 Never merge, approve or close the PR. Respond to each event:
 
@@ -75,7 +75,7 @@ Completion criterion: the host reports the PR merged.
 
 <Repository specifics: scratch and proof-media locations, worktree removal, branch deletion given the host's merged-branch setting, and the tracker's done state.>
 
-Completion criterion: scratch files, proof media, the worktree `ship` created, the local branch and the remote branch are each removed or confirmed absent, and the issue is in its done state.
+Completion criterion: scratch files, proof media, the worktree `deliver` created, the local branch and the remote branch are each removed or confirmed absent, and the issue is in its done state.
 
 ## Gotchas
 
