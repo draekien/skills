@@ -31,7 +31,7 @@ JSON object. Top-level keys are skill names (matching each skill's `name` frontm
 
 **Key naming:**
 
-- Use `camelCase` keys.
+- Use `camelCase` keys. Group related keys under a `camelCase` object and address them with a dotted path.
 - Document every key the skill reads or writes in the skill's own reference file. Do not rely on undocumented keys.
 
 ## Script Convention
@@ -42,13 +42,14 @@ JSON object. Top-level keys are skill names (matching each skill's `name` frontm
 
 ```
 uv run scripts/skillsrc.py --config <path-to-.skillsrc> --skill <skill-name> get <key> [--default <value>]
-uv run scripts/skillsrc.py --config <path-to-.skillsrc> --skill <skill-name> set <key> <value>
+uv run scripts/skillsrc.py --config <path-to-.skillsrc> --skill <skill-name> set <key> <value> [--json]
 ```
 
 **Implementation rules (in [specs/skillsrc.py](skillsrc.py)):**
 
-- `get`: read the named skill's block, print the key's value; print `--default` (or `""` if omitted) if the file or key is absent; exit 0.
-- `set`: parse existing JSON → merge only the named skill's block → rewrite the file; exit 0.
+- `<key>` is a key in the skill's block, or a dotted path to a nested key: `pr.draft` addresses `{"<skill-name>": {"pr": {"draft": ...}}}`.
+- `get`: read the named skill's block, print the key's value — a string as-is, any other value as JSON; print `--default` (or `""` if omitted) if the file or key is absent; exit 0.
+- `set`: parse existing JSON → merge only the named key → rewrite the file; exit 0. The value is stored as a string, or parsed as JSON with `--json`. A dotted path through a key that holds a non-object value, or an invalid `--json` value, exits 2.
 - `dependencies = []` — stdlib only (`json`, `pathlib`, `argparse`).
 - Exit codes: 0 success, 2 usage error, 3 config file unreadable or not valid JSON.
 
@@ -95,6 +96,12 @@ Skills that use `.skillsrc` must register their keys here.
 | `todo` | `linearProjectId` | string | empty | Optional Linear project to file captured issues under |
 | `prompting` | `outputDir` | string | `.draekien/prompting` | Directory (relative to repo root) where prompts are saved, one `<prompt-slug>/` directory per prompt holding `prompt.md` and `record.md` |
 | `using-subagents` | `maxConcurrentAgents` | string | `4` | Positive integer: the most agents running at once on leaves whose reports are judged one by one; mechanical fan-out is not capped by it |
+| `deliver` | `defaultMode` | string | `gated` | Mode a run uses when no mode flag is given: `gated` or `auto` |
+| `deliver` | `pr.babysit` | boolean | `true` | Whether a run waits for the merge after opening the PR; `false` ends the run once the PR is open |
+| `deliver` | `pr.reviewer` | string | empty | Handle to request a PR review from, passed to the host unchanged; empty requests none |
+| `deliver` | `pr.draft` | boolean | `false` | Whether the PR is opened as a draft |
+| `deliver` | `worktree.enabled` | boolean | `false` | Whether each task's branch is created in a new worktree |
+| `deliver` | `worktree.dir` | string | `../<repository directory name>-worktrees` | Directory (relative to repo root) new worktrees are created under |
 | `plain-language` | `overridesPath` | string | `.draekien/plain-language.json` | Path (relative to repo root) to a JSON file of extra dictionary entries merged over the linter's built-in dictionary |
 
 ## Deprecated Keys
