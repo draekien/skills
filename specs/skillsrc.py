@@ -11,10 +11,15 @@ with `uv run tests/check-shared-scripts.py --fix`.
 
 Usage:
   uv run scripts/skillsrc.py --config <path> --skill <skill-name> get <key> [--default <value>]
-  uv run scripts/skillsrc.py --config <path> --skill <skill-name> set <key> <value>
+  uv run scripts/skillsrc.py --config <path> --skill <skill-name> set <key> <value> [--json]
 
-get  — prints the key's value, or --default (or "" if omitted) if absent
-set  — merges the key into the file, preserving all other skills' keys
+<key> is a key in the skill's block, or a dotted path to a nested key: pr.draft
+reads and writes {"<skill-name>": {"pr": {"draft": ...}}}.
+
+get  — prints the key's value, or --default (or "" if omitted) if absent;
+       a string prints as-is, any other value prints as JSON
+set  — merges the key into the file, preserving all other keys; the value is
+       stored as a string, or parsed as JSON with --json (true, 4, "x", {...})
 
 Exit codes:
   0  success
@@ -49,14 +54,35 @@ def load(config_path: Path) -> dict:
 
 
 def cmd_get(config_path: Path, skill: str, key: str, default: str) -> int:
-    data = load(config_path)
-    print(data.get(skill, {}).get(key, default))
+    node = load(config_path).get(skill, {})
+    for part in key.split("."):
+        if not isinstance(node, dict) or part not in node:
+            print(default)
+            return 0
+        node = node[part]
+    print(node if isinstance(node, str) else json.dumps(node))
     return 0
 
 
-def cmd_set(config_path: Path, skill: str, key: str, value: str) -> int:
+def cmd_set(config_path: Path, skill: str, key: str, value: str, as_json: bool) -> int:
+    if as_json:
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            print(f"error: --json value is not valid JSON: {value}", file=sys.stderr)
+            return 2
+    else:
+        parsed = value
     data = load(config_path)
-    data.setdefault(skill, {})[key] = value
+    *parents, leaf = key.split(".")
+    node = data.setdefault(skill, {})
+    for i, part in enumerate(parents):
+        node = node.setdefault(part, {})
+        if not isinstance(node, dict):
+            path = ".".join(parents[: i + 1])
+            print(f"error: {path} holds a value, not an object", file=sys.stderr)
+            return 2
+    node[leaf] = parsed
     config_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return 0
 
@@ -68,12 +94,13 @@ def main() -> int:
     subparsers = parser.add_subparsers(dest="command")
 
     get_p = subparsers.add_parser("get", help="Print a config value")
-    get_p.add_argument("key", help="Config key to read")
+    get_p.add_argument("key", help="Config key, or dotted path to a nested key")
     get_p.add_argument("--default", default="", help="Value to print if the key is absent")
 
     set_p = subparsers.add_parser("set", help="Set a config value")
-    set_p.add_argument("key", help="Config key to write")
+    set_p.add_argument("key", help="Config key, or dotted path to a nested key")
     set_p.add_argument("value", help="New value for the key")
+    set_p.add_argument("--json", action="store_true", help="Parse the value as JSON")
 
     args = parser.parse_args()
     if not args.command:
@@ -85,7 +112,7 @@ def main() -> int:
     if args.command == "get":
         return cmd_get(config_path, args.skill, args.key, args.default)
     if args.command == "set":
-        return cmd_set(config_path, args.skill, args.key, args.value)
+        return cmd_set(config_path, args.skill, args.key, args.value, args.json)
 
     return 2
 
