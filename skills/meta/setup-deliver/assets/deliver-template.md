@@ -1,7 +1,7 @@
 ---
 name: deliver
 description: "Takes a <repository name> task from request to merged PR: understand it, design it, implement it, simplify and review it, prove it and raise the PR, babysit the PR until the user merges, then clean up. Runs gated or auto; set-default changes the defaults."
-argument-hint: "[set-default] [--mode gated|auto] [--gated|--auto] [--babysit|--no-babysit] [--reviewer <name>] [--draft|--no-draft] [--worktree|--no-worktree] [--worktree-dir <path>] [task-description-or-issue]"
+argument-hint: "[set-default] [--mode gated|auto] [--gated|--auto] [--deferral user|agent] [--babysit|--no-babysit] [--reviewer <name>] [--draft|--no-draft] [--worktree|--no-worktree] [--worktree-dir <path>] [task-description-or-issue]"
 disable-model-invocation: true
 metadata:
   generated-by: setup-deliver
@@ -24,20 +24,30 @@ Resolve every setting before **Resume**. A flag on this invocation wins; otherwi
 | Key | Fallback | Flags |
 | --- | --- | --- |
 | `defaultMode` | `gated` | `--mode gated`, `--mode auto`, `--gated`, `--auto` |
+| `deferral` | `user` | `--deferral user`, `--deferral agent` |
 | `pr.babysit` | `true` | `--babysit`, `--no-babysit` |
 | `pr.reviewer` | `""` (request no reviewer) | `--reviewer <name>` |
 | `pr.draft` | `false` | `--draft`, `--no-draft` |
 | `worktree.enabled` | `false` | `--worktree`, `--no-worktree` |
 | `worktree.dir` | `<worktree directory fallback>` | `--worktree-dir <path>` |
 
-`--<mode>` is shorthand for `--mode <mode>`. Two flags that set the same key to different values, or a mode other than `gated` or `auto`, stop the run: name the conflict and ask which the user meant.
+`--<mode>` is shorthand for `--mode <mode>`. Two flags that set the same key to different values, a mode other than `gated` or `auto`, or a `deferral` other than `user` or `agent`, stop the run: name the conflict and ask which the user meant.
 
 ## Modes
 
 - **gated** — when a phase meets its completion criterion, report what it produced and wait for the user to say continue before starting the next phase.
-- **auto** — start the next phase as soon as the current one meets its completion criterion. Stop only where a phase needs the user — confirming scope, a business decision, a review comment that turns on one, any other completion criterion that is a user confirmation, and the merge — and at the stops **Settings** and **Resume** name.
+- **auto** — start the next phase as soon as the current one meets its completion criterion. Stop only where a phase needs the user — confirming scope, a business decision, a finding **Deferral** puts to them, a review comment that turns on one, any other completion criterion that is a user confirmation, and the merge — and at the stops **Settings** and **Resume** name.
 
 A phase that ends the turn ends the run in both modes; the next invocation resumes it.
+
+## Deferral
+
+`deferral` sets who may leave a correct finding unfixed. A finding that is wrong, including one that only asks for what a repository rule forbids, is rejected with the evidence that shows it. A real defect whose suggested fix a rule forbids is still a correct finding: fix it another way.
+
+- **user** — fix every correct finding. When you cannot fix one without the user's decision, or would leave it for any other reason, ask the user before the PR opens, all such findings in one question, or as soon as one arises once the PR is open.
+- **agent** — you may also skip a finding with a stated reason: it needs a decision reserved for the user, it contradicts a repository rule or the agreed design, or it costs more than it saves. Never skip a correctness finding on cost.
+
+Under either value, a success criterion you cannot meet goes to the user before the PR opens, only the user drops or changes one, and you record a follow-up task or file an issue only when the user asks.
 
 ## Set defaults
 
@@ -88,17 +98,17 @@ Completion criterion: every success criterion maps to a passing test or is liste
 
 <Provider calls, in order, each reviewing the output of the one before.>
 
-Completion criterion: every finding is applied or recorded with the reason it was not, and the **check commands** pass on the committed head.
+Completion criterion: every finding is applied, rejected with evidence, or skipped as **Deferral** allows, and the **check commands** pass on the committed head.
 
 ## Prove
 
 <Provider call, or inline guidance: how to run the app or exercise the change, what evidence to capture, how to attach it to the PR.>
 
-Proof is evidence a reviewer can check without re-running the change. Quote counts, exit codes and observed values; show visible behaviour as a screenshot or recording; list every affected behaviour the proof did not exercise under **Not covered**.
+Proof is evidence a reviewer can check without re-running the change. Quote counts, exit codes and observed values; show visible behaviour as a screenshot or recording; exercise every affected behaviour you can, and list under **Not covered** only what you could not, each entry naming what prevented it.
 
 Open the PR <with the repository's PR template, or [assets/pr-body.md](assets/pr-body.md)>, titled `<title convention>` — as a draft when `pr.draft` is true. When `pr.reviewer` is set, request a review from that handle, passed to the host exactly as stored.
 
-Completion criterion: the PR is open, in the draft state `pr.draft` names, with a review requested from `pr.reviewer` when it is set, and its body shows the proof, the check results, the unapplied review findings and the **Not covered** list.
+Completion criterion: the PR is open, in the draft state `pr.draft` names, with a review requested from `pr.reviewer` when it is set, and its body shows the proof, the check results, the rejected and skipped review findings with their reasons, and the **Not covered** list.
 
 ## Babysit
 
@@ -113,7 +123,8 @@ Never merge, approve or close the PR. Respond to each event:
 - **A check fails on code the branch changed** → fix it and push.
 - **A check fails on code the branch did not touch** → report the check and its failure to the user.
 - **A technical review comment you agree with** → fix it, push, reply with the commit, and resolve the thread.
-- **A review comment you disagree with** → reply with your reasoning and leave the thread open.
+- **A review comment that is wrong** → reply with the evidence and leave the thread open.
+- **A correct review comment you would not fix** → handle it as **Deferral** says. If it is then fixed, follow the bullet for a comment you agree with; if it stays unfixed, reply with the reason and leave the thread open.
 - **A review comment that turns on a business decision** → pause and put the decision to the user.
 - **The PR conflicts with the base branch** → merge or rebase onto the **base branch** as the repository's conventions say, run the **check commands**, and push.
 - **The PR is closed without merging** → report it to the user and end the run; run no **Clean up**.
