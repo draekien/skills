@@ -39,11 +39,14 @@ material separate from build instructions.
 
 1. **Pin the target** — resolve the skill the user named against the skills actually installed. A customization filed under a misspelt name is silently dead. If no installed skill matches, say so and confirm the name before writing.
 2. **Pin the scope** — project scope when the instruction depends on this codebase's conventions, layout, or tooling; user scope when it is how the user always wants that skill to work. Ask when it is genuinely either.
-3. **Slug the concern** — one file per concern, named for that concern (`pipelines-heading.md`), never a dated or numbered file. A new instruction about a concern already on file revises that file rather than adding a second.
-4. **Write it as an instruction to the executing agent** — the user speaks in first person about themselves ("I want it to always..."); the file must read as third-person imperative addressed to the agent running that skill, and must carry the *why*, so the agent adapts when the exact case does not fit. Rewrite, do not transcribe.
-5. **Confirm and write** — show the file path and the body, then create it. Before the first write into a project, create `.draekien/` if absent, confirming that per [specs/draekien.md](../../../specs/draekien.md).
+3. **Offer a check where a program can decide it** — an instruction such as a required command format or a forbidden file location can be enforced instead of remembered. Offer this only when the rule should hold whether or not the skill is running, and say in the offer that it will: by a repository check for project scope, or a harness hook for user scope, configured from the harness's own documentation. Build it only when the user accepts. Wire a repository check into something the repository already runs. Show it failing on a violation and passing on the current code (for a hook, on a compliant case), then write no customization for what it enforces. When the user declines, or either run does not go as stated, remove any check you built and continue to the next step.
+4. **Slug the concern** — one file per concern, named for that concern (`pipelines-heading.md`), never a dated or numbered file. A new instruction about a concern already on file revises that file rather than adding a second.
+5. **Write it as an instruction to the executing agent** — the user speaks in first person about themselves ("I want it to always..."); the file must read as third-person imperative addressed to the agent running that skill, and must carry the *why*, so the agent adapts when the exact case does not fit. Rewrite, do not transcribe.
+6. **Confirm and write** — show the file path and the body, then create it. Before the first write into a project, create `.draekien/` if absent, confirming that per [specs/draekien.md](../../../specs/draekien.md).
 
-Done when the file exists at the resolved path and the user has seen its final wording.
+A written customization has not been shown to change anything. Where you can test it, choose the method to fit the instruction and the budget, and report what you observed and what the method could not show. Otherwise report it as untested.
+
+Done when every part of the instruction is either enforced by a check with both proof runs or written to a file at the resolved path whose final wording the user has seen.
 
 ## Review
 

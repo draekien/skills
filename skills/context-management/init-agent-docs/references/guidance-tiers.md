@@ -21,15 +21,17 @@ The order is proximity to the moment the rule is broken. Feedback that reaches w
 
 Most conventions a user names fail the first six tests and land in prose. That is what prose is for. Do not stretch a judgement rule into a mechanical one to move it up the tiers — a check that cannot actually decide the question produces noise the repository learns to ignore, which is worse than the line it replaced.
 
-## Above prose, recommend and write nothing
+## Above prose, offer the mechanism and write no line
 
-A convention landing on any of the top six tiers is reported, not implemented and not written into the documentation. Say which tier it reached and what the check would decide. Building it is a change to the repository's tooling with its own review, and installing it during a documentation setup hides it from the people who would want to see it.
+A convention landing on any of the top six tiers is not written into the documentation. Say which tier it reached and what the mechanism would decide, then offer to build it. Build only what the user accepts: it is a change to the repository's tooling, and an unasked one is hidden inside a documentation setup.
 
-Describe the mechanism by what it decides, never as a named product. Which linter, which runner, which pipeline is a decision this repository has already made or will make on its own terms, and a recommendation that names one is guessing at a stack.
+Build with the tooling the repository already has, and wire the check into something the repository already runs. Show it failing on a violation, made in a scratch copy, and passing on the current code. A check that does not fail on the violation is removed. A check that fails on the current code has found existing violations: report them and ask whether to fix them or drop the check. These proof runs apply to the top five tiers. A skill has no pass or fail: when the user accepts one, author it, write no line, and report it as untested.
 
-## A tier the repository does not have
+In the offer, describe the mechanism by what it decides. Where the repository has not chosen a linter, runner or pipeline, that choice is the user's.
 
-Recommend the check, say it does not exist yet, and place the rule in prose meanwhile. An unenforced rule nobody has written down is held by nothing at all, and the descent is about where a rule is best kept rather than about refusing to keep it.
+## A check that is not built
+
+Where the user declines or drops the check, the check does not fail on the violation, or the repository has no tooling that could run it, say it does not exist yet and place the rule in prose meanwhile. An unenforced rule nobody has written down is held by nothing at all, and the descent is about where a rule is best kept rather than about refusing to keep it.
 
 Say both in the report, so the prose line arrives with the reason it is provisional. A line written as the permanent answer to a rule that should fail mechanically is what this descent exists to keep out.
 

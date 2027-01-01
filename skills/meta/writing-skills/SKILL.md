@@ -165,4 +165,5 @@ On create and update, clear every item below before declaring the work done — 
 - [ ] **Tenet audit** — check the skill against the Tenets section above.
 - [ ] **Axes audit** — check the skill's actual writing against the position it holds on each axis above.
 - [ ] **Craft audit** — check the skill against the Craft section above. One term per concept needs a targeted pass beyond reading: grep the skill's defined terms across the body and every reference file for synonyms standing in for them.
+- [ ] **Evidence audit** — for each line whose effect on the agent is in doubt, get evidence that it changes what the agent does, by a method you choose for the line and the budget. Report the method, what you observed, and what it could not show, and report every other line as untested. Untested lines do not fail this item. A tested line that showed no difference is reported with the observation and removed only when the user agrees; it does not fail this item either.
 - [ ] **Frontmatter audit** — the only item covering frontmatter. Check the description against "The description" section and the argument hint against "The argument hint" section.

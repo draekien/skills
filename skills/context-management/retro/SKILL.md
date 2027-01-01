@@ -43,7 +43,7 @@ Skip any category the session gave no evidence for; absence findings are checked
 
 Judgement rules go to `REVIEW.md` because the reviewer reads them only at review, while the root steering file costs context on every implementer turn. The root steering file gets the pointer `When reviewing a change, read REVIEW.md and apply its rules.` only when a reviewer the repo uses reads the root steering file but not `REVIEW.md` — check `https://code.claude.com/docs/en/code-review.md`, section "What the review reads and edits".
 
-**Hand off** steering-file problems — an ignored rule, a rule that changes nothing, a bloated file — rather than auditing them or running `maintain-agent-docs` yourself: report the evidence with the command for the user to run, `/maintain-agent-docs --scope prune` for lines to remove or `--scope contexts` for rules in the wrong file. If it is missing, install it with `/plugin install context-management-skills@draekien-skills`, or `npx skills add draekien/skills --skill "maintain-agent-docs"`.
+**Hand off** steering-file problems — an ignored rule, a rule that changes nothing, a bloated file — rather than auditing them or running `maintain-agent-docs` yourself: report the evidence with the command for the user to run, `/maintain-agent-docs --scope prune` for lines to remove, `--scope distill --effort high` for a rule that changes nothing, or `--scope contexts` for rules in the wrong file. If it is missing, install it with `/plugin install context-management-skills@draekien-skills`, or `npx skills add draekien/skills --skill "maintain-agent-docs"`.
 
 ## Rank and report
 
@@ -55,7 +55,8 @@ Load `writing-for-agents` before writing any line an agent will read — pointer
 ### 1. <category>: <one-line problem>
 
 - **Evidence:** <timestamp> — <the call, error, or correction>, or "absence"
-- **Recommendation:** <the exact line, rule, or check to add>
+- **Recommendation:** <the exact line, rule, or check to add, and any line a check replaces>
+- **Tested:** <for an added line: method, observation, limits — or "untested">
 - **Action:** <this finding's cell in the --fix table for the flag this run used>
 ```
 
@@ -73,6 +74,10 @@ With no findings, say so and name the categories checked.
 | Information access | report | proposal | proposal |
 | Steering-file problem | hand-off | hand-off | hand-off |
 
-**Prove** each check red-green: it fails on the session's mistake and passes on the corrected code. A check that never goes red is removed, not committed. Never apply information access — it touches credentials and external services. Leave applied fixes uncommitted.
+**Prove** each check red-green: it fails on the session's mistake and passes on the corrected code. A check that never goes red is removed, not committed.
 
-Done when every finding is reported, every applied fix names the file it changed, and every built check shows both proof runs.
+**A proven check replaces the prose stating its rule.** After both proof runs, delete that line from the steering file or `REVIEW.md`, keeping only what the failure message cannot state. The deletion belongs to the check's finding, not to a steering-file problem. A proposal names the line it would delete.
+
+The transcript shows a problem, not that an added line fixes it. Where you can test a pointer or rule, choose the method to fit the line and the budget. Report the method, what you observed, and what it could not show; where you observed no difference, propose the line instead of applying it; otherwise report the line as untested. Never apply information access — it touches credentials and external services. Leave applied fixes uncommitted.
+
+Done when every finding is reported, every applied fix names the file it changed, every built check shows both proof runs, and every line a check replaces is deleted or named in its proposal.
