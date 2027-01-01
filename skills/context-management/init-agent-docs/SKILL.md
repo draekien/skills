@@ -1,6 +1,6 @@
 ---
 name: init-agent-docs
-description: Sets up a repository's agent documentation — AGENTS.md and CLAUDE.md at the root and under docs/, plus adr, contexts, references, explorations, and plans directories with the conventions agents need to use them. Places every convention on the guidance tiers first, so rules that should fail mechanically become recommended checks rather than doc lines. Use on a repo with no agent docs, or one whose docs have drifted.
+description: Sets up a repository's agent documentation — AGENTS.md and CLAUDE.md at the root and under docs/, plus adr, contexts, references, explorations, and plans directories with the conventions agents need to use them. Places every convention on the guidance tiers first, so rules that should fail mechanically become checks the user can accept rather than doc lines. Use on a repo with no agent docs, or one whose docs have drifted.
 disable-model-invocation: true
 ---
 
@@ -77,9 +77,11 @@ Braced text in `agents-md-root.md` is instruction to you, not content — some b
 
 For `AGENTS.md`, cut every section the interview did not fill; an empty heading invites a future agent to invent content for it. **Writing** and **Documentation** are the exceptions: both are conventions rather than findings, and always stay. **Contexts** is filled by the descent below rather than by the interview, so decide it after. Before writing the file, check each remaining line against the discoverable test — if an agent could learn it by reading the package manifest, listing the tree, or opening two source files, delete it.
 
-Then place each surviving line on the descent in [references/guidance-tiers.md](references/guidance-tiers.md). A rule that can fail mechanically is recommended as a check and written into no document. A rule that needs judgement on tasks that can be named becomes a document under `docs/contexts/`, with a pointer in `AGENTS.md` naming those tasks. Only what every task needs stays in `AGENTS.md`. Run the descent before the writing convention below — there is no point wording a line that should not be a line.
+Then place each surviving line on the descent in [references/guidance-tiers.md](references/guidance-tiers.md). A rule that can fail mechanically is offered as a check, built when the user accepts it, and written into no document. A rule that needs judgement on tasks that can be named becomes a document under `docs/contexts/`, with a pointer in `AGENTS.md` naming those tasks. Only what every task needs stays in `AGENTS.md`. Run the descent before the writing convention below — there is no point wording a line that should not be a line.
 
 Write each line that stays to the **Writing** convention the document itself installs: one rule per line, stated as the rule, no preamble and no restating the heading, behaviour stated literally rather than as an image. A rule that takes three sentences either contains three rules or two sentences of padding. Keep the reason only where it lets an agent handle a case the rule did not name — a reason that only re-argues the rule is padding too.
+
+A line that stays has not been shown to change anything. Where its effect is in doubt, get evidence by a method you choose for the line and the budget, and let the user decide on removal. Report the method, what you observed, and what the method could not show. Report every other line as untested.
 
 `writing-for-agents` carries the full convention these four lines compress — self-containment, verification marking, leading words, redaction. Reach for it where the repository wants more than the installed rule, and offer to record it as the contract: `/plugin install technical-writing-skills@draekien-skills`, or `npx skills add draekien/skills --skill "writing-for-agents"`.
 
@@ -95,7 +97,7 @@ Offer a short list and let the user choose, then write each chosen record from [
 
 ## Phase 5 — Report
 
-Close with a table of every path: created, amended (additions the user approved), skipped (already present, left untouched), or proposed-and-declined. List separately every convention the descent placed above prose — the tier it reached and what the check would decide — so a recommendation that produced no file is still visible. Then name what remains unknown — contradictions left unresolved, conventions the user deferred on — so the gaps are visible rather than silently absent from the docs.
+Close with a table of every path: created, amended (additions the user approved), skipped (already present, left untouched), or proposed-and-declined. List separately every convention the descent placed above prose — the tier it reached, what the check decides, and either both proof runs or why it was not built — so a convention that produced no check is still visible. State which lines were tested, how, and with what limits, and that the rest are untested. Then name what remains unknown — contradictions left unresolved, conventions the user deferred on — so the gaps are visible rather than silently absent from the docs.
 
 ## Gotchas
 

@@ -44,8 +44,16 @@ Where a rule fails every test above, this class is finished with it. Which of th
 
 Once a rule is enforced, the prose line is deleted. It is then a discoverable — the check states the rule, and the failure message teaches it at the moment it matters. Keep a line only where the check cannot explain itself: if the failure would leave a reader unable to tell what to do instead, the guidance that survives is the remedy, not the rule.
 
-## The recommendation
+## The finding
 
-Name the rule, the mechanism, where the check would live, and what happens to the prose. Stop there. Building the guardrail is a change to the repository's tooling with its own review, and smuggling it into a documentation audit hides it from the people who would want to see it.
+Name the rule, the mechanism, where the check would live, and what happens to the prose. A guardrail is a change to the repository's tooling, so stop there unless the user authorised the build with `--fix unsafe` or by accepting this finding.
 
-A plan is the furthest this class goes. Writing one records the recommendation where the repository's own conventions expect proposed work to sit, and leaves the decision and the build to whoever picks it up — so an unattended run files plans rather than prompting, and still builds nothing.
+## Building the check
+
+1. Build it with tooling the repository already has, and wire it into something the repository already runs. A check nothing runs enforces nothing. Where it needs a new tool or a new pipeline, file a plan and leave the prose.
+2. Show it failing on a violation, made in a scratch copy, and passing on the current code.
+3. Then delete the prose, keeping only what the failure message cannot state.
+
+A check that does not fail on the violation is removed and the prose stays. A check that fails on the current code has found existing violations: report them, remove the check, leave the prose, and file a plan. Changing the code to make the check pass is not part of this audit.
+
+Report each built check with its files and both runs.

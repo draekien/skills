@@ -34,4 +34,6 @@ The same question scoped to a step rather than a whole idea. Run it over each un
 - **Keep judgment in prose** — where several approaches are valid, reasoning-carrying prose beats frozen code: a script cannot adapt when its assumptions do not hold, and the agent cannot see inside it to know why it did what it did. Encoding a whole workflow's sequence as a script is workflow scripting wearing an executable coat.
 - **A checklist a program could run is a check, not a checklist** — the sharpest form this takes when reviewing an existing skill. Prose asking the agent to confirm a set of properties, every one of them mechanically decidable, is a validator nobody wrote.
 
+- **A proven script replaces the prose** — once a script decides a property, show it failing on a violating input and passing on a valid one, then delete the prose that asked for the property, keeping only what the script's failure message cannot state. A review without `--fix` reports the candidate and builds nothing.
+
 Done when every unit of work in the skill sits on one side or the other, and each scripted one names its script.
